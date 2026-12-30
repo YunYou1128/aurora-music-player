@@ -1,0 +1,57 @@
+{
+  "name": "aurora-music",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aurora 极光音乐 — 轻量、发烧、纯净的 Windows 桌面音乐播放器",
+  "author": "Aurora",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "node start.js",
+    "dev": "node start.js --dev",
+    "build": "node scripts/build-installer.js",
+    "portable": "node build-portable.js",
+    "shortcut": "node scripts/create-shortcut.js",
+    "icon": "python scripts/make-icon.py"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.aurora.music",
+    "productName": "Aurora",
+    "copyright": "Copyright © 2026 Aurora",
+    "directories": {
+      "output": "release",
+      "buildResources": "assets"
+    },
+    "files": [
+      "electron/**/*",
+      "app/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "electronDist": "node_modules/electron/dist",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/aurora.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Aurora 极光音乐",
+      "artifactName": "Aurora-Setup-${version}.${ext}",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

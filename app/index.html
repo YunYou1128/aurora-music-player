@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurora 极光音乐</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ================= 侧边栏 ================= -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 14c2 0 2-6 4-6s2 10 4 10 2-12 4-12 2 8 4 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <b>Aurora</b>
+        <span>极光音乐</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="library">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span>音乐库</span>
+      </button>
+      <button class="nav-item" data-view="nowplaying">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none"/></svg>
+        <span>正在播放</span>
+      </button>
+      <button class="nav-item" data-view="equalizer">
+        <svg viewBox="0 0 24 24"><path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="9" r="2.2"/><circle cx="12" cy="15" r="2.2"/><circle cx="18" cy="7" r="2.2"/></svg>
+        <span>均衡器</span>
+      </button>
+      <button class="nav-item" data-view="settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.4M12 18.6V21M3 12h2.4M18.6 12H21M5.6 5.6l1.7 1.7M16.7 16.7l1.7 1.7M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7"/></svg>
+        <span>设置</span>
+      </button>
+    </nav>
+
+    <div class="side-section">
+      <div class="side-title">歌单</div>
+      <button class="side-item active" data-pl="all">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>全部歌曲</span>
+      </button>
+      <button class="side-item" data-pl="fav">
+        <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.5-7 9-7 9z"/></svg><span>我喜欢的音乐</span>
+      </button>
+    </div>
+
+    <div class="side-spacer"></div>
+
+    <div class="import-block">
+      <button id="importBtn" class="btn primary block">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        导入音乐
+      </button>
+      <div class="import-sub">
+        <button id="folderBtn" class="link-btn">文件夹</button>
+        <span>·</span>
+        <button id="filesBtn" class="link-btn">文件</button>
+      </div>
+    </div>
+
+    <input type="file" id="fileInput" multiple hidden
+           accept="audio/*,.mp3,.flac,.wav,.ogg,.oga,.m4a,.aac,.opus,.wma,.ape,.aiff,.aif">
+    <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+  </aside>
+
+  <!-- ================= 主区域 ================= -->
+  <div class="content">
+    <header class="topbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></svg>
+        <input id="searchInput" type="text" placeholder="搜索歌曲、歌手、专辑" autocomplete="off">
+      </div>
+      <div class="top-actions">
+        <button id="themeToggle" class="icon-btn" title="切换主题">
+          <svg viewBox="0 0 24 24" class="ico-moon"><path d="M20 14.5A8 8 0 019.5 4 7 7 0 1020 14.5z"/></svg>
+          <svg viewBox="0 0 24 24" class="ico-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="views">
+
+      <!-- 音乐库 -->
+      <section id="view-library" class="view active">
+        <div class="view-head">
+          <div>
+            <h1>音乐库</h1>
+            <p class="muted" id="libSub">还没有歌曲，导入本地音乐开始聆听</p>
+          </div>
+          <div class="head-actions">
+            <button id="addFilesBtn" class="btn primary">导入文件</button>
+            <button id="addFolderBtn" class="btn">导入文件夹</button>
+          </div>
+        </div>
+
+        <div id="albumSection" class="album-section hidden">
+          <div class="section-head"><h2 class="sec-title">专辑</h2></div>
+          <div id="albumGrid" class="album-grid"></div>
+        </div>
+
+        <div class="track-section">
+          <div class="section-head">
+            <h2 class="sec-title" id="trackTitle">全部歌曲</h2>
+            <span id="trackCount" class="muted"></span>
+          </div>
+          <div class="track-table-head">
+            <span class="col-idx">#</span>
+            <span class="col-title">标题</span>
+            <span class="col-artist">歌手</span>
+            <span class="col-album">专辑</span>
+            <span class="col-dur">时长</span>
+          </div>
+          <div id="trackList" class="track-list">
+            <div class="empty-state" id="emptyState">
+              <div class="empty-icon">♪</div>
+              <p>把音乐文件或文件夹拖到这里</p>
+              <span>支持 MP3 · FLAC · WAV · OGG · M4A · AAC · OPUS · APE</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 正在播放 -->
+      <section id="view-nowplaying" class="view">
+        <div class="np">
+          <div class="np-left">
+            <div class="np-art-wrap">
+              <img id="npCover" class="np-cover hidden" alt="">
+              <div class="np-art-fallback" id="npFallback">♪</div>
+            </div>
+            <div class="np-meta">
+              <div class="np-eyebrow">正在播放</div>
+              <h1 id="npTitle">未在播放</h1>
+              <div id="npArtist" class="np-artist">选择一首歌开始</div>
+              <div id="npAlbum" class="np-album"></div>
+              <div class="np-actions">
+                <button id="npFav" class="btn ghost">♡ 收藏</button>
+                <button id="npLyricBtn" class="btn ghost">全屏歌词</button>
+              </div>
+            </div>
+          </div>
+          <div class="np-right">
+            <div class="np-lyrics-head">
+              <span>歌词</span>
+              <button id="loadLrcBtn" class="link-btn">载入 .lrc</button>
+              <input type="file" id="lrcInput" accept=".lrc,text/plain" hidden>
+            </div>
+            <div id="lyricList" class="lyric-list">
+              <div class="lyric-empty">暂无歌词<br><span>将 .lrc 与歌曲放在同一文件夹，或点击「载入 .lrc」</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 均衡器 -->
+      <section id="view-equalizer" class="view">
+        <div class="view-head">
+          <div>
+            <h1>均衡器</h1>
+            <p class="muted">10 段参数均衡 · 拖动实时生效</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="eqToggle" checked>
+            <span class="slider-sw"></span>
+            <em>启用</em>
+          </label>
+        </div>
+        <div class="eq-presets" id="eqPresets"></div>
+        <div class="eq-panel">
+          <div class="eq-scale"><span>+12</span><span>0</span><span>-12</span></div>
+          <div class="eq-bands" id="eqBands"></div>
+        </div>
+        <div class="eq-foot">
+          <button id="eqReset" class="btn">重置</button>
+          <span class="muted">提升过多时引擎会自动反向衰减，防止削波失真</span>
+        </div>
+      </section>
+
+      <!-- 设置 -->
+      <section id="view-settings" class="view">
+        <div class="view-head"><div><h1>设置</h1><p class="muted">外观与偏好</p></div></div>
+        <div class="settings-grid">
+          <div class="card">
+            <h3>外观</h3>
+            <p>在深色与浅色主题之间切换</p>
+            <button id="themeBtn2" class="btn">切换主题</button>
+          </div>
+          <div class="card">
+            <h3>关于</h3>
+            <p><b>Aurora 极光音乐</b> v0.1.0<br>Electron + Web Audio · 零依赖解码</p>
+          </div>
+          <div class="card">
+            <h3>快捷键</h3>
+            <p class="kbd-list">
+              <kbd>空格</kbd> 播放/暂停<br>
+              <kbd>←</kbd><kbd>→</kbd> 快退/快进<br>
+              <kbd>↑</kbd><kbd>↓</kbd> 音量<br>
+              <kbd>N</kbd> 下一首
+            </p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ================= 底部播放条 ================= -->
+  <footer class="player">
+    <canvas id="viz" class="viz"></canvas>
+    <div class="pc-left">
+      <div class="pc-cover">
+        <img id="pbCover" class="hidden" alt="">
+        <span class="pc-cover-fb" id="pbCoverFb">♪</span>
+      </div>
+      <div class="pc-meta">
+        <div id="pbTitle" class="pc-title">未在播放</div>
+        <div id="pbArtist" class="pc-artist">—</div>
+      </div>
+      <button id="pbFav" class="icon-btn" title="收藏">
+        <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.5-7 9-7 9z"/></svg>
+      </button>
+    </div>
+
+    <div class="pc-center">
+      <div class="pc-buttons">
+        <button id="btnShuffle" class="icon-btn" title="随机播放">
+          <svg viewBox="0 0 24 24"><path d="M4 7h3.5l9 10H20M4 17h3.5l3-3.3M14.5 9.3L17.5 7H20"/><path d="M18 4l2.5 3-2.5 3M18 14l2.5 3-2.5 3"/></svg>
+        </button>
+        <button id="btnPrev" class="icon-btn" title="上一首">
+          <svg viewBox="0 0 24 24"><path d="M6 5v14"/><path d="M20 5l-11 7 11 7z" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button id="btnPlay" class="play-btn" title="播放 / 暂停">
+          <svg id="playIcon" viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button id="btnNext" class="icon-btn" title="下一首">
+          <svg viewBox="0 0 24 24"><path d="M18 5v14"/><path d="M4 5l11 7-11 7z" fill="currentColor" stroke="none"/></svg>
+        </button>
+        <button id="btnRepeat" class="icon-btn" title="循环模式">
+          <svg viewBox="0 0 24 24"><path d="M4 9a5 5 0 015-5h9"/><path d="M15 1l3 3-3 3"/><path d="M20 15a5 5 0 01-5 5H6"/><path d="M9 23l-3-3 3-3"/></svg>
+        </button>
+      </div>
+      <div class="pc-progress">
+        <span id="curTime">0:00</span>
+        <input type="range" id="seek" min="0" max="1000" value="0" step="1">
+        <span id="durTime">0:00</span>
+      </div>
+    </div>
+
+    <div class="pc-right">
+      <button id="btnEq2" class="icon-btn" title="均衡器">EQ</button>
+      <svg class="vol-ico" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8 8 0 010 12"/></svg>
+      <input type="range" id="volume" min="0" max="100" value="80">
+    </div>
+  </footer>
+
+  <!-- 拖拽提示 -->
+  <div id="dropZone" class="drop-zone">
+    <div class="drop-inner">
+      <div class="drop-icon">⤓</div>
+      <p>松开以导入音乐</p>
+      <span>支持文件与文件夹</span>
+    </div>
+  </div>
+
+  <!-- 全屏歌词 -->
+  <div id="lyricOverlay" class="lyric-overlay">
+    <button id="lyricClose" class="icon-btn lyric-close" title="关闭">×</button>
+    <div id="bigLyricList" class="big-lyric-list"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+</div>
+
+<script src="js/id3.js"></script>
+<script src="js/lrc.js"></script>
+<script src="js/audio-engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
